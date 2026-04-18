@@ -35,8 +35,14 @@ public class DatabaseAuthenticationProvider implements AuthenticationProvider {
         String username = authentication.getName();
         String password = authentication.getCredentials().toString();
 
+        Integer totp = null;
+
         Object details = authentication.getDetails();
-        Integer totp = StringUtils.isEmpty(details) ? null : Integer.valueOf(details.toString());
+        if (details instanceof String) {
+            try {
+                totp = Integer.valueOf((String) details);
+            } catch (NumberFormatException ignored) {}
+        }
 
         boolean success = validCredentials(username, password);
         if (success) {
