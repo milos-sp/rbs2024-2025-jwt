@@ -1,18 +1,23 @@
 package com.zuehlke.securesoftwaredevelopment.config;
 
 import io.jsonwebtoken.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.Base64;
 import java.util.Date;
 
 @Component
 public class JwtUtil {
 
-    // NAMERNO SLAB SECRET
-    private final byte[] SECRET = "secret".getBytes();
+    private final byte[] SECRET;
 
     // 7 dana
     private final long EXPIRATION = 1000 * 60 * 60 * 24 * 7;
+
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        this.SECRET = Base64.getDecoder().decode(secret);
+    }
 
     public String generateToken(String username) {
 
