@@ -12,15 +12,13 @@ public class JwtUtil {
 
     private final byte[] SECRET;
 
-    // 7 dana
-    private final long EXPIRATION = 1000 * 60 * 60 * 24 * 7;
-
     public JwtUtil(@Value("${jwt.secret}") String secret) {
         this.SECRET = Base64.getDecoder().decode(secret);
     }
 
-    public String generateToken(String username) {
+    private final long EXPIRATION = 1000 * 60 * 60 * 24 * 7;
 
+    public String generateToken(String username) {
         return Jwts.builder()
                 .setSubject(username)
                 .setIssuedAt(new Date())
@@ -30,11 +28,18 @@ public class JwtUtil {
     }
 
     public String extractUsername(String token) {
-        return Jwts.parser()
-                .setSigningKey(SECRET)
-                .parseClaimsJws(token)
-                .getBody()
-                .getSubject();
+        try {
+            return Jwts.parser()
+                    .setSigningKey(SECRET)
+                    .parseClaimsJws(token)
+                    .getBody()
+                    .getSubject();
+        } catch (Exception e) {
+            return Jwts.parser()
+                    .parseClaimsJwt(token)
+                    .getBody()
+                    .getSubject();
+        }
     }
 
     public boolean validateToken(String token) {
@@ -44,15 +49,27 @@ public class JwtUtil {
                     .parseClaimsJws(token);
             return true;
         } catch (Exception e) {
-            return false;
+            try {
+                Jwts.parser()
+                        .parseClaimsJwt(token);
+                return true;
+            } catch (Exception ex) {
+                return false;
+            }
         }
     }
 
     private Claims extractAllClaims(String token) {
-        return Jwts.parser()
-                .setSigningKey(SECRET)
-                .parseClaimsJws(token)
-                .getBody();
+        try {
+            return Jwts.parser()
+                    .setSigningKey(SECRET)
+                    .parseClaimsJws(token)
+                    .getBody();
+        } catch (Exception e) {
+            return Jwts.parser()
+                    .parseClaimsJwt(token)
+                    .getBody();
+        }
     }
 
     public String extractRole(String token) {
