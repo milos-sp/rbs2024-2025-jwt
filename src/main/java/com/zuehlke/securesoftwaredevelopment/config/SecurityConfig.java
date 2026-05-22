@@ -28,6 +28,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .authorizeRequests()
                 .antMatchers("/login").permitAll()
                 .antMatchers("/jwt/login").permitAll()
+                .antMatchers("/jwt/admin/**").hasAuthority("ADMIN")
                 .antMatchers("/jwt/**").authenticated()
                 .and()
                 .formLogin()

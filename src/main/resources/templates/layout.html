@@ -56,7 +56,7 @@
                 <a class="nav-link" th:href="@{/myprofile}">My Profile</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="/logout">Logout</a>
+                <a class="nav-link" href="/logout" onclick="localStorage.removeItem('jwt_token')">Logout</a>
             </li>
         </ul>
     </nav>
@@ -64,6 +64,16 @@
 <main class="container" layout:fragment="content">
     <p>Loading...</p>
 </main>
+<script th:inline="javascript" sec:authorize="isAuthenticated()">
+    /*<![CDATA[*/
+
+    const jwt = /*[[${@jwtUtil.generateToken(#authentication)}]]*/ '';
+    if (jwt) {
+        localStorage.setItem('jwt_token', jwt);
+        console.log("JWT synchronized with session");
+    }
+    /*]]>*/
+</script>
 <footer>
     <div class="footer-copyright text-center py-3">
         © 2024 Copyright: <a th:href="@{/books}">Bookshop</a>

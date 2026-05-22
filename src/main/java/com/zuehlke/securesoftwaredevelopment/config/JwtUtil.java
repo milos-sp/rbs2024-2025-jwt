@@ -2,6 +2,8 @@ package com.zuehlke.securesoftwaredevelopment.config;
 
 import io.jsonwebtoken.*;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.util.Base64;
@@ -18,9 +20,17 @@ public class JwtUtil {
 
     private final long EXPIRATION = 1000 * 60 * 60 * 24 * 7;
 
-    public String generateToken(String username) {
+    public String generateToken(Authentication authentication) {
+        String role = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .findFirst().orElse("");
+        return generateToken(authentication.getName(), role);
+    }
+
+    public String generateToken(String username, String role) {
         return Jwts.builder()
                 .setSubject(username)
+                .claim("role", role)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION))
                 .signWith(SignatureAlgorithm.HS256, SECRET)

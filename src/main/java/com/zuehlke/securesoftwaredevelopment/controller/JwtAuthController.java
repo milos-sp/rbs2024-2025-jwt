@@ -1,11 +1,17 @@
 package com.zuehlke.securesoftwaredevelopment.controller;
 
 import com.zuehlke.securesoftwaredevelopment.config.JwtUtil;
+import com.zuehlke.securesoftwaredevelopment.domain.User;
+import com.zuehlke.securesoftwaredevelopment.repository.UserRepository;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -14,28 +20,46 @@ public class JwtAuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+    private final UserRepository userRepository;
 
     public JwtAuthController(AuthenticationManager authenticationManager,
-                             JwtUtil jwtUtil) {
+                             JwtUtil jwtUtil,
+                             UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
+        this.userRepository = userRepository;
     }
 
     @PostMapping("/login")
     public Map<String, String> login(@RequestBody Map<String, String> body) {
 
-        authenticationManager.authenticate(
+        Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         body.get("username"),
                         body.get("password")
                 )
         );
 
-        String token = jwtUtil.generateToken(body.get("username"));
+        String role = auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .findFirst().orElse("");
+
+        String token = jwtUtil.generateToken(body.get("username"), role);
 
         Map<String, String> response = new HashMap<>();
         response.put("token", token);
         return response;
+    }
+
+    @GetMapping("/admin/users")
+    public List<User> listUsers() {
+        return userRepository.findAll();
+    }
+
+    @DeleteMapping("/admin/users/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable int id) {
+        userRepository.delete(id);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/test")
