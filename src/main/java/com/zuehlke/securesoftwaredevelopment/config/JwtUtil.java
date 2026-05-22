@@ -21,16 +21,16 @@ public class JwtUtil {
     private final long EXPIRATION = 1000 * 60 * 60 * 24 * 7;
 
     public String generateToken(Authentication authentication) {
-        String role = authentication.getAuthorities().stream()
+        String authorities = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .findFirst().orElse("");
-        return generateToken(authentication.getName(), role);
+                .reduce((a, b) -> a + "," + b).orElse("");
+        return generateToken(authentication.getName(), authorities);
     }
 
-    public String generateToken(String username, String role) {
+    public String generateToken(String username, String authorities) {
         return Jwts.builder()
                 .setSubject(username)
-                .claim("role", role)
+                .claim("authorities", authorities)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION))
                 .signWith(SignatureAlgorithm.HS256, SECRET)
@@ -82,7 +82,7 @@ public class JwtUtil {
         }
     }
 
-    public String extractRole(String token) {
-        return extractAllClaims(token).get("role", String.class);
+    public String extractAuthorities(String token) {
+        return extractAllClaims(token).get("authorities", String.class);
     }
 }

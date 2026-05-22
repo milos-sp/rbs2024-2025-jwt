@@ -28,7 +28,6 @@
             <th scope="col">Last Name</th>
             <th scope="col">Email</th>
             <th></th>
-            <th sec:authorize="hasAuthority('ADMIN')">API Actions</th>
         </tr>
         </thead>
         <tbody id="tableContent">
@@ -38,41 +37,12 @@
             <td th:text="${person.lastName}"></td>
             <td th:text="${person.email}"></td>
             <td><a th:href="@{/persons/{id}(id=${person.id})}">View profile</a></td>
-            <td sec:authorize="hasAuthority('ADMIN')">
-                <button class="btn btn-sm btn-danger btn-delete" th:data-id="${person.id}">Delete (via API)</button>
-            </td>
         </tr>
         </tbody>
     </table>
 
     <script>
         window.addEventListener('load', function() {
-
-            async function deleteUser(id) {
-                const token = localStorage.getItem('jwt_token');
-                if (!token) {
-                    alert("No API token found. Please re-login.");
-                    return;
-                }
-
-                if (!confirm("Are you sure you want to delete user #" + id + "?")) return;
-
-                const response = await fetch('/jwt/admin/users/' + id, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-
-                if (response.ok) {
-                    alert("User deleted successfully via JWT API!");
-                    location.reload();
-                } else {
-                    alert("API Error: " + response.status + " " + response.statusText);
-                }
-            }
-
-            document.querySelectorAll('.btn-delete').forEach(btn => {
-                btn.addEventListener('click', () => deleteUser(btn.getAttribute('data-id')));
-            });
 
             let search = function () {
                 const searchTerm = document.getElementById("searchInput").value;

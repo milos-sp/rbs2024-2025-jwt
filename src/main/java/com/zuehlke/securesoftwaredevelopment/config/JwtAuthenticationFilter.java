@@ -58,12 +58,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String username = jwtUtil.extractUsername(token);
 
-        String role = jwtUtil.extractRole(token);
+        String authoritiesStr = jwtUtil.extractAuthorities(token);
 
         List<GrantedAuthority> authorities = new ArrayList<>();
 
-        if (role != null && !role.trim().isEmpty()) {
-            authorities.add(new SimpleGrantedAuthority(role));
+        if (authoritiesStr != null && !authoritiesStr.trim().isEmpty()) {
+            for (String auth : authoritiesStr.split(",")) {
+                authorities.add(new SimpleGrantedAuthority(auth));
+            }
         }
 
         UsernamePasswordAuthenticationToken authentication =
