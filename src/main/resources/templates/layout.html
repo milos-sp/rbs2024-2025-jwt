@@ -44,10 +44,10 @@
             <li class="nav-item">
                 <a class="nav-link" th:href="@{/books}">Books</a>
             </li>
-            <li class="nav-item">
+            <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
                 <a class="nav-link" th:href="@{/persons}">Users</a>
             </li>
-            <li class="nav-item">
+            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                 <a class="nav-link" th:href="@{/new-voucher}">New Voucher</a>
             </li>
         </ul>
@@ -56,14 +56,72 @@
                 <a class="nav-link" th:href="@{/myprofile}">My Profile</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="/logout">Logout</a>
+                <a class="nav-link" href="#" onclick="logoutAll()">Logout</a>
             </li>
         </ul>
-    </nav>
-</header>
-<main class="container" layout:fragment="content">
-    <p>Loading...</p>
-</main>
+        </nav>
+        </header>
+        <main class="container" layout:fragment="content">
+        <p>Loading...</p>
+        </main>
+        <script th:inline="javascript">
+        async function secureFetch(url, options = {}) {
+        let accessToken = localStorage.getItem('jwt_token');
+        if (!options.headers) options.headers = {};
+        options.headers['Authorization'] = 'Bearer ' + accessToken;
+        let response = await fetch(url, options);
+        if (response.status === 401) {
+            const refreshToken = localStorage.getItem('refresh_token');
+            if (refreshToken) {
+                const refreshResponse = await fetch('/jwt/refresh', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ refreshToken })
+                });
+                if (refreshResponse.ok) {
+                    const data = await refreshResponse.json();
+                    localStorage.setItem('jwt_token', data.accessToken);
+                    localStorage.setItem('refresh_token', data.refreshToken);
+                    console.log("Tokens rotated successfully.");
+                    
+                    // retry
+                    options.headers['Authorization'] = 'Bearer ' + data.accessToken;
+                    return fetch(url, options);
+                }
+            }
+        }
+        return response;
+        }
+
+        async function logoutAll() {
+        const accessToken = localStorage.getItem('jwt_token');
+        const refreshToken = localStorage.getItem('refresh_token');
+        try {
+            await fetch('/jwt/logout', {
+                method: 'POST',
+                headers: { 
+                    'Authorization': 'Bearer ' + accessToken,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ refreshToken })
+            });
+        } catch (e) { console.error(e); }
+        localStorage.removeItem('jwt_token');
+        localStorage.removeItem('refresh_token');
+        window.location.href = "/logout";
+        }
+
+        /*<![CDATA[*/
+        const isAuthenticated = /*[[${#authorization.expression('isAuthenticated()')}]]*/ false;
+        if (isAuthenticated) {
+            const tokens = /*[[${@jwtUtil.generateTokens(#authentication)}]]*/ {};
+            if (tokens.accessToken) {
+                localStorage.setItem('jwt_token', tokens.accessToken);
+                localStorage.setItem('refresh_token', tokens.refreshToken);
+                console.log("JWT Tokens synchronized with session");
+            }
+        }
+        /*]]>*/        </script>
 <footer>
     <div class="footer-copyright text-center py-3">
         © 2024 Copyright: <a th:href="@{/books}">Bookshop</a>

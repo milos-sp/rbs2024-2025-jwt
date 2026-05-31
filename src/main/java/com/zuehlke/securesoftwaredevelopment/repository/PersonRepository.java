@@ -79,6 +79,18 @@ public class PersonRepository {
         }
     }
 
+    public void updateEmail(int id, String email) {
+        String query = "UPDATE persons SET email = ? WHERE id = ?";
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, email);
+            statement.setInt(2, id);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     private Person createPersonFromResultSet(ResultSet rs) throws SQLException {
         int id = rs.getInt(1);
         String firstName = rs.getString(2);
